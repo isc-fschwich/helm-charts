@@ -76,6 +76,36 @@ additionalReplicaLabels: []
 # -- _Kubernetes_ cluster domain.
 clusterDomain: cluster.local
 
+spiffe:
+  # -- If `true`, add a SPIFFE helper sidecar container to each object storage component (_Compact_, _Receive Ingestor_, _Rule_ & _Store Gateway_) with a `spiffe.roleArn` set, to provide AWS credentials from a SPIRE JWT-SVID. The objstore config needs `aws_sdk_auth: true` set.
+  enabled: false
+  # -- CSI driver providing the _SPIRE_ agent _Workload API_ socket.
+  csiDriver: csi.spiffe.io
+  # -- Name of the _SPIRE_ agent _Workload API_ socket.
+  agentSocketName: spire-agent.sock
+  # -- Audience for the JWT-SVID.
+  audience: sts.amazonaws.com
+  helper:
+    image:
+      # -- Image repository for the SPIFFE helper sidecar container.
+      repository: ghcr.io/spiffe/spiffe-helper
+      # -- Image tag for the SPIFFE helper sidecar container.
+      tag: 0.12.4
+      # -- Image digest for the SPIFFE helper sidecar container.
+      digest:
+      # -- Image pull policy for the SPIFFE helper sidecar container.
+      pullPolicy: IfNotPresent
+    # -- Security context for the SPIFFE helper sidecar container.
+    # @default -- See _values.yaml_
+    securityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop:
+          - ALL
+      readOnlyRootFilesystem: true
+    # -- Resources for the SPIFFE helper sidecar container.
+    resources: {}
+
 compact:
   # -- If `true`, create the _Thanos Compact_ component.
   enabled: false
@@ -212,6 +242,10 @@ compact:
 
   # -- Extra volume mounts for the _Compact_ pod default container.
   extraVolumeMounts: []
+
+  spiffe:
+    # -- (string) IAM role ARN for the _Compact_ pod to assume with its SPIFFE JWT-SVID; if this is set and `spiffe.enabled` is `true` the SPIFFE helper sidecar container is added to the _Compact_ pod.
+    roleArn:
 
   # -- Node selector labels for scheduling the _Compact_ pod.
   nodeSelector: {}
@@ -805,6 +839,10 @@ receive:
     # -- Extra volume mounts for the _Receive Ingestor_ pod default container.
     extraVolumeMounts: []
 
+    spiffe:
+      # -- (string) IAM role ARN for the _Receive Ingestor_ pod to assume with its SPIFFE JWT-SVID; if this is set and `spiffe.enabled` is `true` the SPIFFE helper sidecar container is added to the _Receive Ingestor_ pod.
+      roleArn:
+
     # -- Node selector labels for scheduling the _Receive Ingestor_ pod.
     nodeSelector: {}
 
@@ -1239,6 +1277,10 @@ rule:
   # -- Extra volume mounts for the _Rule_ pod default container.
   extraVolumeMounts: []
 
+  spiffe:
+    # -- (string) IAM role ARN for the _Rule_ pod to assume with its SPIFFE JWT-SVID; if this is set and `spiffe.enabled` is `true` the SPIFFE helper sidecar container is added to the _Rule_ pod.
+    roleArn:
+
   configReloader:
     # -- If `true`, create the _Rule_ pod config reloader sidecar container.
     enabled: true
@@ -1397,6 +1439,10 @@ storeGateway:
 
   # -- Extra volume mounts for the _Store Gateway_ pod default container.
   extraVolumeMounts: []
+
+  spiffe:
+    # -- (string) IAM role ARN for the _Store Gateway_ pod to assume with its SPIFFE JWT-SVID; if this is set and `spiffe.enabled` is `true` the SPIFFE helper sidecar container is added to the _Store Gateway_ pod.
+    roleArn:
 
   persistence:
     # -- If `true`, create a `PersistentVolumeClaim` for the _Store Gateway_ pod data.

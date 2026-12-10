@@ -1,4 +1,6 @@
 {{- if .Values.compact.enabled -}}
+{{- /* SPIFFE is opt-in: only true if spiffe.enabled is true and compact.spiffe.roleArn is set */}}
+{{- $spiffe := eq (include "thanos.spiffe.enabled" (dict "root" $ "component" .Values.compact)) "true" }}
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
@@ -23,10 +25,13 @@ spec:
       {{- with .Values.compact.podLabels }}
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      {{- if or .Values.objstoreConfig.create (gt (len .Values.compact.podAnnotations) 0) }}
+      {{- if or .Values.objstoreConfig.create $spiffe (gt (len .Values.compact.podAnnotations) 0) }}
       annotations:
       {{- if .Values.objstoreConfig.create }}
         checksum/config: {{ include "thanos.objstoreConfigHash" . }}
+      {{- end }}
+      {{- if $spiffe }}
+        checksum/spiffe-helper: {{ include "thanos.spiffe.helperConfig" . | sha256sum }}
       {{- end }}
       {{- with .Values.compact.podAnnotations }}
         {{- toYaml . | nindent 8 }}
@@ -68,6 +73,9 @@ spec:
               valueFrom:
                 fieldRef:
                   fieldPath: status.hostIP
+          {{- if $spiffe }}
+            {{- include "thanos.spiffe.env" (dict "root" $ "component" .Values.compact) | nindent 12 }}
+          {{- end }}
           {{- with .Values.compact.extraEnv }}
             {{- toYaml . | nindent 12 }}
           {{- end }}
@@ -115,6 +123,9 @@ spec:
             - mountPath: /var/thanos/compact
               name: data
               readOnly: false
+          {{- if $spiffe }}
+            {{- include "thanos.spiffe.volumeMounts" . | nindent 12 }}
+          {{- end }}
           {{- with .Values.compact.extraVolumeMounts }}
             {{- toYaml . | nindent 12 }}
           {{- end }}
@@ -122,6 +133,9 @@ spec:
           resources:
             {{- toYaml . | nindent 12 }}
           {{- end }}
+      {{- if $spiffe }}
+        {{- include "thanos.spiffe.container" (dict "root" $ "component" .Values.compact) | nindent 8 }}
+      {{- end }}
       volumes:
         - name: objstore-config
           secret:
@@ -129,6 +143,9 @@ spec:
       {{- if not .Values.compact.persistence.enabled }}
         - name: data
           emptyDir: {}
+      {{- end }}
+      {{- if $spiffe }}
+        {{- include "thanos.spiffe.volumes" (dict "root" $ "component" .Values.compact) | nindent 8 }}
       {{- end }}
       {{- with .Values.compact.extraVolumes }}
         {{- toYaml . | nindent 8 }}

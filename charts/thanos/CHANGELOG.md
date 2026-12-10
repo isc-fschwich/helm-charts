@@ -14,6 +14,10 @@
 
 ## [UNRELEASED]
 
+### Added
+
+- Added support for _SPIFFE_ workload identity for the object storage components (_Compact_, _Receive Ingestor_, _Rule_ & _Store Gateway_) via a `spiffe-helper` sidecar container. ([#1429](https://github.com/stevehipwell/helm-charts/issues/1429))
+
 ## [v1.24.3] - 2026-11-23
 
 ### Changed

@@ -92,6 +92,7 @@ helm upgrade --install thanos stevehipwell/thanos --version 1.24.3
 | compact.serviceAccount.create | bool | `true` | If `true`, create a new `ServiceAccount` for the _Compact_ component. |
 | compact.serviceAccount.labels | object | `{}` | Labels to add to the _Compact_ service account. |
 | compact.serviceAccount.name | string | `nil` | If this is set and `compact.serviceAccount.create` is `true` this will be used for the created _Compact_ component service account name, if this is set and `compact.serviceAccount.create` is `false` then this will define an existing service account to use for the _Compact_ component. |
+| compact.spiffe.roleArn | string | `nil` | IAM role ARN for the _Compact_ pod to assume with its SPIFFE JWT-SVID; if this is set and `spiffe.enabled` is `true` the SPIFFE helper sidecar container is added to the _Compact_ pod. |
 | compact.terminationGracePeriodSeconds | int | `nil` | Termination grace period for the _Compact_ pod; in seconds. |
 | compact.tolerations | list | `[]` | Node taints the _Compact_ pod will tolerate for scheduling. |
 | compact.topologySpreadConstraints | list | `[]` | Topology spread constraints for scheduling for the _Compact_ pod. If an explicit label selector is not provided one will be created from the pod selector labels. |
@@ -270,6 +271,7 @@ helm upgrade --install thanos stevehipwell/thanos --version 1.24.3
 | receive.ingestor.serviceAccount.create | bool | `true` | If `true`, create a new `ServiceAccount` for the _Receive Ingestor_ component. |
 | receive.ingestor.serviceAccount.labels | object | `{}` | Labels to add to the _Receive Ingestor_ service account. |
 | receive.ingestor.serviceAccount.name | string | `nil` | If this is set and `compact.serviceAccount.create` is `true` this will be used for the created _Receive Ingestor_ component service account name, if this is set and `compact.serviceAccount.create` is `false` then this will define an existing service account to use for the _Receive Ingestor_ component. |
+| receive.ingestor.spiffe.roleArn | string | `nil` | IAM role ARN for the _Receive Ingestor_ pod to assume with its SPIFFE JWT-SVID; if this is set and `spiffe.enabled` is `true` the SPIFFE helper sidecar container is added to the _Receive Ingestor_ pod. |
 | receive.ingestor.terminationGracePeriodSeconds | int | `nil` | Termination grace period for the _Receive Ingestor_ pod; in seconds. |
 | receive.ingestor.tolerations | list | `[]` | Node taints the _Receive Ingestor_ pod will tolerate for scheduling. |
 | receive.ingestor.topologySpreadConstraints | list | `[]` | Topology spread constraints for scheduling for the _Receive Ingestor_ pod. If an explicit label selector is not provided one will be created from the pod selector labels. |
@@ -405,6 +407,7 @@ helm upgrade --install thanos stevehipwell/thanos --version 1.24.3
 | rule.serviceAccount.create | bool | `true` | If `true`, create a new `ServiceAccount` for the _Rule_ component. |
 | rule.serviceAccount.labels | object | `{}` | Labels to add to the _Rule_ service account. |
 | rule.serviceAccount.name | string | `nil` | If this is set and `compact.serviceAccount.create` is `true` this will be used for the created _Rule_ component service account name, if this is set and `compact.serviceAccount.create` is `false` then this will define an existing service account to use for the _Rule_ component. |
+| rule.spiffe.roleArn | string | `nil` | IAM role ARN for the _Rule_ pod to assume with its SPIFFE JWT-SVID; if this is set and `spiffe.enabled` is `true` the SPIFFE helper sidecar container is added to the _Rule_ pod. |
 | rule.terminationGracePeriodSeconds | int | `nil` | Termination grace period for the _Rule_ pod; in seconds. |
 | rule.tolerations | list | `[]` | Node taints the _Rule_ pod will tolerate for scheduling. |
 | rule.topologySpreadConstraints | list | `[]` | Topology spread constraints for scheduling for the _Rule_ pod. If an explicit label selector is not provided one will be created from the pod selector labels. |
@@ -414,6 +417,16 @@ helm upgrade --install thanos stevehipwell/thanos --version 1.24.3
 | serviceMonitor.endpointConfig | object | `{}` | Additional endpoint configuration for the service monitor endpoint. |
 | serviceMonitor.interval | int | `nil` | **DEPRECATED** - _Prometheus_ scrape interval for the service monitor endpoint. |
 | serviceMonitor.jobLabel | string | `"app.kubernetes.io/component-instance"` | Label to use as the service monitor job label. |
+| spiffe.agentSocketName | string | `"spire-agent.sock"` | Name of the _SPIRE_ agent _Workload API_ socket. |
+| spiffe.audience | string | `"sts.amazonaws.com"` | Audience for the JWT-SVID. |
+| spiffe.csiDriver | string | `"csi.spiffe.io"` | CSI driver providing the _SPIRE_ agent _Workload API_ socket. |
+| spiffe.enabled | bool | `false` | If `true`, add a SPIFFE helper sidecar container to each object storage component (_Compact_, _Receive Ingestor_, _Rule_ & _Store Gateway_) with a `spiffe.roleArn` set, to provide AWS credentials from a SPIRE JWT-SVID. The objstore config needs `aws_sdk_auth: true` set. |
+| spiffe.helper.image.digest | string | `nil` | Image digest for the SPIFFE helper sidecar container. |
+| spiffe.helper.image.pullPolicy | string | `"IfNotPresent"` | Image pull policy for the SPIFFE helper sidecar container. |
+| spiffe.helper.image.repository | string | `"ghcr.io/spiffe/spiffe-helper"` | Image repository for the SPIFFE helper sidecar container. |
+| spiffe.helper.image.tag | string | `"0.12.4"` | Image tag for the SPIFFE helper sidecar container. |
+| spiffe.helper.resources | object | `{}` | Resources for the SPIFFE helper sidecar container. |
+| spiffe.helper.securityContext | object | See _values.yaml_ | Security context for the SPIFFE helper sidecar container. |
 | storeEndpointGroup | bool | `false` | If `true`, configure the store endpoints with `--endpoint-group` so they're queried round-robin rather than fanout. (**EXPERIMENTAL**). |
 | storeGateway.affinity | object | `{}` | Affinity settings for scheduling the _Store Gateway_ pod. If an explicit label selector is not provided for pod affinity or pod anti-affinity one will be created from the pod selector labels. |
 | storeGateway.automountServiceAccountToken | bool | `nil` | If the service account token should be mounted to the _Store Gateway_ pod, this overrides `storeGateway.serviceAccount.automountToken`. |
@@ -456,6 +469,7 @@ helm upgrade --install thanos stevehipwell/thanos --version 1.24.3
 | storeGateway.serviceAccount.create | bool | `true` | If `true`, create a new `ServiceAccount` for the _Store Gateway_ component. |
 | storeGateway.serviceAccount.labels | object | `{}` | Labels to add to the _Store Gateway_ service account. |
 | storeGateway.serviceAccount.name | string | `nil` | If this is set and `compact.serviceAccount.create` is `true` this will be used for the created _Store Gateway_ component service account name, if this is set and `compact.serviceAccount.create` is `false` then this will define an existing service account to use for the _Store Gateway_ component. |
+| storeGateway.spiffe.roleArn | string | `nil` | IAM role ARN for the _Store Gateway_ pod to assume with its SPIFFE JWT-SVID; if this is set and `spiffe.enabled` is `true` the SPIFFE helper sidecar container is added to the _Store Gateway_ pod. |
 | storeGateway.terminationGracePeriodSeconds | int | `nil` | Termination grace period for the _Store Gateway_ pod; in seconds. |
 | storeGateway.tolerations | list | `[]` | Node taints the _Store Gateway_ pod will tolerate for scheduling. |
 | storeGateway.topologySpreadConstraints | list | `[]` | Topology spread constraints for scheduling for the _Store Gateway_ pod. If an explicit label selector is not provided one will be created from the pod selector labels. |

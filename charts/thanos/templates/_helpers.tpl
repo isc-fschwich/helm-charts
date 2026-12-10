@@ -182,3 +182,116 @@ Patch pod affinity
 {{- end }}
 {{- end }}
 {{- end }}
+
+{{/*
+The SPIFFE helper image to use
+*/}}
+{{- define "thanos.spiffeHelperImage" -}}
+{{- $tag := ternary (printf ":%s" .Values.spiffe.helper.image.tag) "" (not (empty .Values.spiffe.helper.image.tag)) }}
+{{- $digest := ternary (printf "@%s" .Values.spiffe.helper.image.digest) "" (not (empty .Values.spiffe.helper.image.digest)) }}
+{{- printf "%s%s%s" .Values.spiffe.helper.image.repository $tag $digest }}
+{{- end }}
+
+{{/*
+Returns "true" if SPIFFE workload identity is configured for a component; expects a dict with "root" and "component" keys
+*/}}
+{{- define "thanos.spiffe.enabled" -}}
+{{- if and .root.Values.spiffe.enabled ((.component.spiffe).roleArn) -}}
+true
+{{- end -}}
+{{- end }}
+
+{{/*
+Returns "true" if SPIFFE workload identity is configured for any component
+*/}}
+{{- define "thanos.spiffe.anyEnabled" -}}
+{{- $components := list (list .Values.compact.enabled .Values.compact) (list .Values.storeGateway.enabled .Values.storeGateway) (list .Values.rule.enabled .Values.rule) (list .Values.receive.enabled .Values.receive.ingestor) }}
+{{- range $component := $components }}
+{{- if and (index $component 0) (include "thanos.spiffe.enabled" (dict "root" $ "component" (index $component 1))) -}}
+true
+{{- end }}
+{{- end }}
+{{- end }}
+
+{{/*
+SPIFFE helper config map name
+*/}}
+{{- define "thanos.spiffe.configMapName" -}}
+{{- printf "%s-spiffe-helper" (include "thanos.fullname" .) | trunc 63 | trimSuffix "-" }}
+{{- end }}
+
+{{/*
+SPIFFE helper config
+*/}}
+{{- define "thanos.spiffe.helperConfig" -}}
+agent_address = {{ printf "/spiffe-workload-api/%s" .Values.spiffe.agentSocketName | quote }}
+cert_dir = "/run/identity"
+daemon_mode = true
+jwt_svids = [{jwt_audience = {{ .Values.spiffe.audience | quote }}, jwt_svid_file_name = "token"}]
+jwt_svid_file_mode = 0644
+{{- end }}
+
+{{/*
+SPIFFE environment variables for a component default container; expects a dict with "root" and "component" keys
+*/}}
+{{- define "thanos.spiffe.env" -}}
+- name: AWS_ROLE_ARN
+  value: {{ .component.spiffe.roleArn | quote }}
+- name: AWS_WEB_IDENTITY_TOKEN_FILE
+  value: /run/identity/token
+{{- end }}
+
+{{/*
+SPIFFE volume mounts for a component default container
+*/}}
+{{- define "thanos.spiffe.volumeMounts" -}}
+- mountPath: /run/identity
+  name: spiffe-identity
+  readOnly: true
+{{- end }}
+
+{{/*
+SPIFFE helper sidecar container for a component pod; expects a dict with "root" and "component" keys
+*/}}
+{{- define "thanos.spiffe.container" -}}
+- name: spiffe-helper
+  {{- with .root.Values.spiffe.helper.securityContext }}
+  securityContext:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  image: {{ include "thanos.spiffeHelperImage" .root }}
+  imagePullPolicy: {{ .root.Values.spiffe.helper.image.pullPolicy }}
+  args:
+    - -config
+    - /etc/spiffe-helper/helper.conf
+  volumeMounts:
+    - mountPath: /etc/spiffe-helper
+      name: spiffe-helper-config
+      readOnly: true
+    - mountPath: /spiffe-workload-api
+      name: spiffe-workload-api
+      readOnly: true
+    - mountPath: /run/identity
+      name: spiffe-identity
+      readOnly: false
+  {{- with .root.Values.spiffe.helper.resources }}
+  resources:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+{{- end }}
+
+{{/*
+SPIFFE volumes for a component pod; expects a dict with "root" and "component" keys
+*/}}
+{{- define "thanos.spiffe.volumes" -}}
+- name: spiffe-helper-config
+  configMap:
+    name: {{ include "thanos.spiffe.configMapName" .root }}
+- name: spiffe-workload-api
+  csi:
+    driver: {{ .root.Values.spiffe.csiDriver }}
+    readOnly: true
+- name: spiffe-identity
+  emptyDir:
+    medium: Memory
+{{- end }}

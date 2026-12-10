@@ -11,8 +11,14 @@ autoGomemlimit:
   enabled: true
   ratio: 0.8
 
+spiffe:
+  enabled: true
+
 compact:
   enabled: true
+
+  spiffe:
+    roleArn: arn:aws:iam::111111111111:role/thanos-compact
 
   resources:
     requests:
@@ -198,6 +204,9 @@ receive:
   enabled: true
 
   ingestor:
+    spiffe:
+      roleArn: arn:aws:iam::111111111111:role/thanos-receive-ingestor
+
     podDisruptionBudget:
       enabled: true
       minAvailable: 1
@@ -306,6 +315,9 @@ receive:
 rule:
   enabled: true
 
+  spiffe:
+    roleArn: arn:aws:iam::111111111111:role/thanos-rule
+
   ingress:
     enabled: true
     ingressClassName: test
@@ -378,6 +390,9 @@ rule:
   instanceLabel: true
 
 storeGateway:
+  spiffe:
+    roleArn: arn:aws:iam::111111111111:role/thanos-store-gateway
+
   podDisruptionBudget:
     enabled: true
     minAvailable: 1

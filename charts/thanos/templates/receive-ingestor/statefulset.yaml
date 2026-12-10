@@ -1,4 +1,6 @@
 {{- if .Values.receive.enabled -}}
+{{- /* SPIFFE is opt-in: only true if spiffe.enabled is true and receive.ingestor.spiffe.roleArn is set */}}
+{{- $spiffe := eq (include "thanos.spiffe.enabled" (dict "root" $ "component" .Values.receive.ingestor)) "true" }}
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
@@ -23,10 +25,13 @@ spec:
       {{- with .Values.receive.ingestor.podLabels }}
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      {{- if or .Values.objstoreConfig.create (gt (len .Values.receive.ingestor.podAnnotations) 0) }}
+      {{- if or .Values.objstoreConfig.create $spiffe (gt (len .Values.receive.ingestor.podAnnotations) 0) }}
       annotations:
       {{- if .Values.objstoreConfig.create }}
         checksum/config: {{ include "thanos.objstoreConfigHash" . }}
+      {{- end }}
+      {{- if $spiffe }}
+        checksum/spiffe-helper: {{ include "thanos.spiffe.helperConfig" . | sha256sum }}
       {{- end }}
       {{- with .Values.receive.ingestor.podAnnotations }}
         {{- toYaml . | nindent 8 }}
@@ -68,6 +73,9 @@ spec:
               valueFrom:
                 fieldRef:
                   fieldPath: status.hostIP
+          {{- if $spiffe }}
+            {{- include "thanos.spiffe.env" (dict "root" $ "component" .Values.receive.ingestor) | nindent 12 }}
+          {{- end }}
           {{- with .Values.receive.ingestor.extraEnv }}
             {{- toYaml . | nindent 12 }}
           {{- end }}
@@ -114,6 +122,9 @@ spec:
             - name: data
               mountPath: /var/thanos/receive
               readOnly: false
+          {{- if $spiffe }}
+            {{- include "thanos.spiffe.volumeMounts" . | nindent 12 }}
+          {{- end }}
           {{- with .Values.receive.ingestor.extraVolumeMounts }}
             {{- toYaml . | nindent 12 }}
           {{- end }}
@@ -121,6 +132,9 @@ spec:
           resources:
             {{- toYaml . | nindent 12 }}
           {{- end }}
+      {{- if $spiffe }}
+        {{- include "thanos.spiffe.container" (dict "root" $ "component" .Values.receive.ingestor) | nindent 8 }}
+      {{- end }}
       volumes:
         - name: objstore-config
           secret:
@@ -128,6 +142,9 @@ spec:
       {{- if not .Values.receive.ingestor.persistence.enabled }}
         - name: data
           emptyDir: {}
+      {{- end }}
+      {{- if $spiffe }}
+        {{- include "thanos.spiffe.volumes" (dict "root" $ "component" .Values.receive.ingestor) | nindent 8 }}
       {{- end }}
       {{- with .Values.receive.ingestor.extraVolumes }}
         {{- toYaml . | nindent 8 }}
