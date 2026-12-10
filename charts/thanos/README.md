@@ -420,7 +420,8 @@ helm upgrade --install thanos stevehipwell/thanos --version 1.24.3
 | spiffe.agentSocketName | string | `"spire-agent.sock"` | Name of the _SPIRE_ agent _Workload API_ socket. |
 | spiffe.audience | string | `"sts.amazonaws.com"` | Audience for the JWT-SVID. |
 | spiffe.csiDriver | string | `"csi.spiffe.io"` | CSI driver providing the _SPIRE_ agent _Workload API_ socket. |
-| spiffe.enabled | bool | `false` | If `true`, add a SPIFFE helper sidecar container to each object storage component (_Compact_, _Receive Ingestor_, _Rule_ & _Store Gateway_) with a `spiffe.roleArn` set, to provide AWS credentials from a SPIRE JWT-SVID. The objstore config needs `aws_sdk_auth: true` set. |
+| spiffe.enabled | bool | `false` | If `true`, add a SPIFFE helper sidecar container to each object storage component (_Compact_, _Receive Ingestor_, _Rule_ & _Store Gateway_) with a `spiffe.roleArn` set, to provide AWS credentials from a SPIRE JWT-SVID. The objstore config needs `aws_sdk_auth: true` and `region` set. The helper runs as a native sidecar container, so this requires _Kubernetes_ v1.29 or later. |
+| spiffe.helper.healthPort | int | `8081` | Port for the SPIFFE helper sidecar container health endpoints; the startup probe uses `/ready`, which only passes once the JWT-SVID has been written. |
 | spiffe.helper.image.digest | string | `nil` | Image digest for the SPIFFE helper sidecar container. |
 | spiffe.helper.image.pullPolicy | string | `"IfNotPresent"` | Image pull policy for the SPIFFE helper sidecar container. |
 | spiffe.helper.image.repository | string | `"ghcr.io/spiffe/spiffe-helper"` | Image repository for the SPIFFE helper sidecar container. |

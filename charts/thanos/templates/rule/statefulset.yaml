@@ -56,6 +56,10 @@ spec:
     {{- with .Values.rule.terminationGracePeriodSeconds }}
       terminationGracePeriodSeconds: {{ . }}
     {{- end }}
+    {{- if $spiffe }}
+      initContainers:
+        {{- include "thanos.spiffe.container" (dict "root" $ "component" .Values.rule) | nindent 8 }}
+    {{- end }}
       containers:
         - name: thanos-rule
           {{- with .Values.rule.securityContext }}
@@ -175,9 +179,6 @@ spec:
           resources:
             {{- toYaml . | nindent 12 }}
           {{- end }}
-      {{- end }}
-      {{- if $spiffe }}
-        {{- include "thanos.spiffe.container" (dict "root" $ "component" .Values.rule) | nindent 8 }}
       {{- end }}
       volumes:
         - name: objstore-config

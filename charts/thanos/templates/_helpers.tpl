@@ -229,6 +229,10 @@ cert_dir = "/run/identity"
 daemon_mode = true
 jwt_svids = [{jwt_audience = {{ .Values.spiffe.audience | quote }}, jwt_svid_file_name = "token"}]
 jwt_svid_file_mode = 0644
+health_checks {
+  listener_enabled = true
+  bind_port = {{ .Values.spiffe.helper.healthPort | int }}
+}
 {{- end }}
 
 {{/*
@@ -251,7 +255,7 @@ SPIFFE volume mounts for a component default container
 {{- end }}
 
 {{/*
-SPIFFE helper sidecar container for a component pod; expects a dict with "root" and "component" keys
+SPIFFE helper native sidecar container (init container with restartPolicy Always) for a component pod; the startup probe only passes once the JWT-SVID has been written, so the default container doesn't start without a token; expects a dict with "root" and "component" keys
 */}}
 {{- define "thanos.spiffe.container" -}}
 - name: spiffe-helper
@@ -261,9 +265,24 @@ SPIFFE helper sidecar container for a component pod; expects a dict with "root" 
   {{- end }}
   image: {{ include "thanos.spiffeHelperImage" .root }}
   imagePullPolicy: {{ .root.Values.spiffe.helper.image.pullPolicy }}
+  restartPolicy: Always
   args:
     - -config
     - /etc/spiffe-helper/helper.conf
+  ports:
+    - name: spiffe-health
+      protocol: TCP
+      containerPort: {{ .root.Values.spiffe.helper.healthPort }}
+  startupProbe:
+    httpGet:
+      path: /ready
+      port: spiffe-health
+    periodSeconds: 2
+    failureThreshold: 60
+  livenessProbe:
+    httpGet:
+      path: /live
+      port: spiffe-health
   volumeMounts:
     - mountPath: /etc/spiffe-helper
       name: spiffe-helper-config

@@ -56,6 +56,10 @@ spec:
     {{- with .Values.compact.terminationGracePeriodSeconds }}
       terminationGracePeriodSeconds: {{ . }}
     {{- end }}
+    {{- if $spiffe }}
+      initContainers:
+        {{- include "thanos.spiffe.container" (dict "root" $ "component" .Values.compact) | nindent 8 }}
+    {{- end }}
       containers:
         - name: thanos-compact
           {{- with .Values.compact.securityContext }}
@@ -133,9 +137,6 @@ spec:
           resources:
             {{- toYaml . | nindent 12 }}
           {{- end }}
-      {{- if $spiffe }}
-        {{- include "thanos.spiffe.container" (dict "root" $ "component" .Values.compact) | nindent 8 }}
-      {{- end }}
       volumes:
         - name: objstore-config
           secret:

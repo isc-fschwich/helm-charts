@@ -77,7 +77,7 @@ additionalReplicaLabels: []
 clusterDomain: cluster.local
 
 spiffe:
-  # -- If `true`, add a SPIFFE helper sidecar container to each object storage component (_Compact_, _Receive Ingestor_, _Rule_ & _Store Gateway_) with a `spiffe.roleArn` set, to provide AWS credentials from a SPIRE JWT-SVID. The objstore config needs `aws_sdk_auth: true` set.
+  # -- If `true`, add a SPIFFE helper sidecar container to each object storage component (_Compact_, _Receive Ingestor_, _Rule_ & _Store Gateway_) with a `spiffe.roleArn` set, to provide AWS credentials from a SPIRE JWT-SVID. The objstore config needs `aws_sdk_auth: true` and `region` set. The helper runs as a native sidecar container, so this requires _Kubernetes_ v1.29 or later.
   enabled: false
   # -- CSI driver providing the _SPIRE_ agent _Workload API_ socket.
   csiDriver: csi.spiffe.io
@@ -95,6 +95,8 @@ spiffe:
       digest:
       # -- Image pull policy for the SPIFFE helper sidecar container.
       pullPolicy: IfNotPresent
+    # -- Port for the SPIFFE helper sidecar container health endpoints; the startup probe uses `/ready`, which only passes once the JWT-SVID has been written.
+    healthPort: 8081
     # -- Security context for the SPIFFE helper sidecar container.
     # @default -- See _values.yaml_
     securityContext:
