@@ -51,6 +51,10 @@ spec:
     {{- with .Values.rule.terminationGracePeriodSeconds }}
       terminationGracePeriodSeconds: {{ . }}
     {{- end }}
+    {{- with .Values.rule.extraInitContainers }}
+      initContainers:
+        {{- toYaml . | nindent 8 }}
+    {{- end }}
       containers:
         - name: thanos-rule
           {{- with .Values.rule.securityContext }}

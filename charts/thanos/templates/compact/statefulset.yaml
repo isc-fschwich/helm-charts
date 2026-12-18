@@ -51,6 +51,10 @@ spec:
     {{- with .Values.compact.terminationGracePeriodSeconds }}
       terminationGracePeriodSeconds: {{ . }}
     {{- end }}
+    {{- with .Values.compact.extraInitContainers }}
+      initContainers:
+        {{- toYaml . | nindent 8 }}
+    {{- end }}
       containers:
         - name: thanos-compact
           {{- with .Values.compact.securityContext }}

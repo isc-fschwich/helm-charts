@@ -51,6 +51,10 @@ spec:
     {{- with .Values.storeGateway.terminationGracePeriodSeconds }}
       terminationGracePeriodSeconds: {{ . }}
     {{- end }}
+    {{- with .Values.storeGateway.extraInitContainers }}
+      initContainers:
+        {{- toYaml . | nindent 8 }}
+    {{- end }}
       containers:
         - name: thanos-store-gateway
           {{- with .Values.storeGateway.securityContext }}

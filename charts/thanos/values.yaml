@@ -213,6 +213,9 @@ compact:
   # -- Extra volume mounts for the _Compact_ pod default container.
   extraVolumeMounts: []
 
+  # -- Extra init containers for the _Compact_ pod, rendered as given; this can include native sidecar containers (`restartPolicy: Always`).
+  extraInitContainers: []
+
   # -- Node selector labels for scheduling the _Compact_ pod.
   nodeSelector: {}
 
@@ -805,6 +808,9 @@ receive:
     # -- Extra volume mounts for the _Receive Ingestor_ pod default container.
     extraVolumeMounts: []
 
+    # -- Extra init containers for the _Receive Ingestor_ pod, rendered as given; this can include native sidecar containers (`restartPolicy: Always`).
+    extraInitContainers: []
+
     # -- Node selector labels for scheduling the _Receive Ingestor_ pod.
     nodeSelector: {}
 
@@ -1239,6 +1245,9 @@ rule:
   # -- Extra volume mounts for the _Rule_ pod default container.
   extraVolumeMounts: []
 
+  # -- Extra init containers for the _Rule_ pod, rendered as given; this can include native sidecar containers (`restartPolicy: Always`).
+  extraInitContainers: []
+
   configReloader:
     # -- If `true`, create the _Rule_ pod config reloader sidecar container.
     enabled: true
@@ -1397,6 +1406,9 @@ storeGateway:
 
   # -- Extra volume mounts for the _Store Gateway_ pod default container.
   extraVolumeMounts: []
+
+  # -- Extra init containers for the _Store Gateway_ pod, rendered as given; this can include native sidecar containers (`restartPolicy: Always`).
+  extraInitContainers: []
 
   persistence:
     # -- If `true`, create a `PersistentVolumeClaim` for the _Store Gateway_ pod data.

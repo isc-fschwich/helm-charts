@@ -51,6 +51,10 @@ spec:
     {{- with .Values.receive.ingestor.terminationGracePeriodSeconds }}
       terminationGracePeriodSeconds: {{ . }}
     {{- end }}
+    {{- with .Values.receive.ingestor.extraInitContainers }}
+      initContainers:
+        {{- toYaml . | nindent 8 }}
+    {{- end }}
       containers:
         - name: thanos-receive-ingestor
           {{- with .Values.receive.ingestor.securityContext }}

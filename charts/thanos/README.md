@@ -63,6 +63,7 @@ helm upgrade --install thanos stevehipwell/thanos --version 1.24.3
 | compact.enabled | bool | `false` | If `true`, create the _Thanos Compact_ component. |
 | compact.extraArgs | list | `[]` | Additional args for the _Compact_ pod default container. |
 | compact.extraEnv | list | `[]` | Additional environment variables for the _Compact_ pod default container. |
+| compact.extraInitContainers | list | `[]` | Extra init containers for the _Compact_ pod, rendered as given; this can include native sidecar containers (`restartPolicy: Always`). |
 | compact.extraVolumeMounts | list | `[]` | Extra volume mounts for the _Compact_ pod default container. |
 | compact.extraVolumes | list | `[]` | Extra volumes for the _Compact_ pod. |
 | compact.httpPort | int | `10902` | HTTP port for the _Compact_ pod default container. |
@@ -233,6 +234,7 @@ helm upgrade --install thanos stevehipwell/thanos --version 1.24.3
 | receive.ingestor.automountServiceAccountToken | bool | `nil` | If the service account token should be mounted to the _Receive Ingestor_ pod, this overrides `receive.ingestor.serviceAccount.automountToken`. |
 | receive.ingestor.extraArgs | list | `[]` | Additional args for the _Receive Ingestor_ pod default container. |
 | receive.ingestor.extraEnv | list | `[]` | Additional environment variables for the _Receive Ingestor_ pod default container. |
+| receive.ingestor.extraInitContainers | list | `[]` | Extra init containers for the _Receive Ingestor_ pod, rendered as given; this can include native sidecar containers (`restartPolicy: Always`). |
 | receive.ingestor.extraVolumeMounts | list | `[]` | Extra volume mounts for the _Receive Ingestor_ pod default container. |
 | receive.ingestor.extraVolumes | list | `[]` | Extra volumes for the _Receive Ingestor_ pod. |
 | receive.ingestor.grpcPort | int | `10901` | GRPC port used by the _Receive Ingestor_ pod default container. |
@@ -350,6 +352,7 @@ helm upgrade --install thanos stevehipwell/thanos --version 1.24.3
 | rule.evalInterval | string | `"1m"` | Rule eval interval for the _Rule_ component (`--eval-interval`). |
 | rule.extraArgs | list | `[]` | Additional args for the _Rule_ pod default container. |
 | rule.extraEnv | list | `[]` | Additional environment variables for the _Rule_ pod default container. |
+| rule.extraInitContainers | list | `[]` | Extra init containers for the _Rule_ pod, rendered as given; this can include native sidecar containers (`restartPolicy: Always`). |
 | rule.extraVolumeMounts | list | `[]` | Extra volume mounts for the _Rule_ pod default container. |
 | rule.extraVolumes | list | `[]` | Extra volumes for the _Rule_ pod. |
 | rule.grpcPort | int | `10901` | GRPC port used by the _Rule_ pod default container. |
@@ -420,6 +423,7 @@ helm upgrade --install thanos stevehipwell/thanos --version 1.24.3
 | storeGateway.enabled | bool | `true` | If `true`, create the _Store Gateway_ component. |
 | storeGateway.extraArgs | list | `[]` | Additional args for the _Store Gateway_ pod default container. |
 | storeGateway.extraEnv | list | `[]` | Additional environment variables for the _Store Gateway_ pod default container. |
+| storeGateway.extraInitContainers | list | `[]` | Extra init containers for the _Store Gateway_ pod, rendered as given; this can include native sidecar containers (`restartPolicy: Always`). |
 | storeGateway.extraVolumeMounts | list | `[]` | Extra volume mounts for the _Store Gateway_ pod default container. |
 | storeGateway.extraVolumes | list | `[]` | Extra volumes for the _Store Gateway_ pod. |
 | storeGateway.grpcPort | int | `10901` | GRPC port used by the _Store Gateway_ pod default container. |
